@@ -1,0 +1,512 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,system-ui,sans-serif)}
+:root{
+--gb:#3B6D11;--gb2:#EAF3DE;--gb3:#97C459;
+--ab:#854F0B;--ab2:#FAEEDA;--ab3:#EF9F27;
+--rb:#A32D2D;--rb2:#FCEBEB;--rb3:#F09595;
+--bl:#185FA5;--bl2:#E6F1FB;--bl3:#85B7EB;
+--bdr:var(--color-border-tertiary,rgba(0,0,0,0.15));
+--cbg:var(--color-background-primary,#fff);
+--pbg:var(--color-background-tertiary,#f5f5f3);
+--sbg:var(--color-background-secondary,#f0efe9);
+--tx:var(--color-text-primary,#111);
+--mt:var(--color-text-secondary,#666)
+}
+.scr{display:none}
+.scr.on{display:block}
+/* LOGIN */
+.login-wrap{background:var(--pbg);min-height:700px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
+.login-card{background:var(--cbg);border:0.5px solid var(--bdr);border-radius:16px;padding:2.5rem 2.5rem 2rem;width:100%;max-width:440px}
+.login-logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:2rem}
+.login-logo img{height:52px}
+.login-logo-fallback{display:none;flex-direction:column;align-items:center;gap:6px}
+.login-logo-bar{display:flex;align-items:center;gap:8px}
+.login-logo-stripe{width:4px;height:42px;background:#7F77DD;border-radius:2px}
+.login-logo-text{text-align:left}
+.login-logo-text .t1{font-size:15px;font-weight:500;color:var(--tx)}
+.login-logo-text .t2{font-size:12px;color:var(--mt)}
+.login-title{font-size:22px;font-weight:500;color:var(--tx);text-align:center;margin-bottom:6px}
+.login-sub{font-size:14px;color:var(--mt);text-align:center;margin-bottom:1.75rem;line-height:1.5}
+.field-label{font-size:13px;color:var(--mt);margin-bottom:5px;display:block}
+.field-wrap{margin-bottom:1rem}
+.field-wrap input{width:100%;padding:10px 14px;border:0.5px solid var(--bdr);border-radius:10px;font-size:14px;background:var(--cbg);color:var(--tx);outline:none;font-family:inherit;transition:border-color 0.15s}
+.field-wrap input:focus{border-color:#185FA5;box-shadow:0 0 0 2px #E6F1FB}
+.hint-row{background:var(--sbg);border-radius:10px;padding:12px;margin-bottom:1.25rem}
+.hint-row p{font-size:12px;color:var(--mt);margin-bottom:4px;font-weight:500}
+.hint-accounts{display:flex;flex-direction:column;gap:4px}
+.hint-item{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:4px 8px;border-radius:6px;cursor:pointer;transition:background 0.15s}
+.hint-item:hover{background:var(--cbg)}
+.hint-item .id{font-weight:500;color:var(--tx)}
+.hint-item .pw{color:var(--mt)}
+.hint-badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.hint-badge.student{background:#E6F1FB;color:#0C447C}
+.hint-badge.overstay{background:#FCEBEB;color:#A32D2D}
+.hint-badge.pending{background:#FAEEDA;color:#854F0B}
+.login-btn{width:100%;padding:11px;background:#185FA5;color:#fff;border:none;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit;font-weight:500;transition:background 0.15s;margin-top:4px}
+.login-btn:hover{background:#0C447C}
+.login-err{background:#FCEBEB;color:#A32D2D;border-radius:8px;padding:9px 14px;font-size:13px;margin-bottom:10px;display:none}
+/* TOPBAR */
+.topbar{background:var(--cbg);border-bottom:0.5px solid var(--bdr);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:58px}
+.tb-logo{display:flex;align-items:center;gap:10px}
+.tb-logo img{height:36px}
+.tb-logo-fb{display:none;align-items:center;gap:8px}
+.tb-logo-fb .stripe{width:3px;height:32px;background:#7F77DD;border-radius:2px}
+.tb-logo-fb .tn{font-size:13px;font-weight:500;color:var(--tx)}
+.tb-logo-fb .ts{font-size:11px;color:var(--mt)}
+.tb-right{display:flex;align-items:center;gap:10px}
+.nav-btn{background:transparent;border:0.5px solid var(--bdr);border-radius:20px;padding:5px 14px;font-size:13px;cursor:pointer;color:var(--tx);transition:background 0.15s;font-family:inherit}
+.nav-btn:hover{background:var(--sbg)}
+.nav-btn.act{background:#185FA5;color:#fff;border-color:#185FA5}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#fff;cursor:pointer}
+.logout-btn{background:transparent;border:0.5px solid var(--bdr);border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--mt);transition:background 0.15s;font-family:inherit}
+.logout-btn:hover{background:#FCEBEB;color:#A32D2D;border-color:#F09595}
+/* MAIN */
+.main{padding:1.5rem;max-width:1100px;margin:0 auto}
+/* STATUS CARDS */
+.status-hero{border-radius:14px;padding:1.5rem 1.75rem;margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:1rem;border:1.5px solid}
+.sh-green{background:var(--gb2);border-color:var(--gb3)}
+.sh-amber{background:var(--ab2);border-color:var(--ab3)}
+.sh-red{background:var(--rb2);border-color:var(--rb3)}
+.sh-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px}
+.sh-icon.g{background:#C0DD97}
+.sh-icon.a{background:#FAC775}
+.sh-icon.r{background:#F7C1C1}
+.sh-body h2{font-size:17px;font-weight:500;margin-bottom:5px}
+.sh-body p{font-size:13px;line-height:1.6;color:var(--mt)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;margin-top:8px}
+.badge-g{background:#C0DD97;color:#27500A}
+.badge-a{background:#FAC775;color:#633806}
+.badge-r{background:#F7C1C1;color:#791F1F}
+.badge-b{background:#B5D4F4;color:#0C447C}
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.col3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem}
+.card{background:var(--cbg);border:0.5px solid var(--bdr);border-radius:12px;padding:1.1rem 1.2rem}
+.ctitle{font-size:12px;color:var(--mt);margin-bottom:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--bdr);font-size:13px}
+.kv:last-child{border-bottom:none}
+.kk{color:var(--mt)}
+.kv-g{color:#3B6D11;font-weight:500}
+.kv-a{color:#854F0B;font-weight:500}
+.kv-r{color:#A32D2D;font-weight:500}
+.kv-b{color:#185FA5;font-weight:500}
+.kv-n{color:var(--tx);font-weight:500}
+.peng{background:#E6F1FB;border-left:3px solid #185FA5;border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:1rem;font-size:13px;color:#0C447C;line-height:1.6}
+.tl-step{display:flex;gap:12px;margin-bottom:0}
+.tl-l{display:flex;flex-direction:column;align-items:center;width:24px}
+.tl-dot{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:500}
+.tl-dot-g{background:#639922}
+.tl-dot-a{background:#BA7517}
+.tl-dot-r{background:#E24B4A}
+.tl-dot-x{background:#888780}
+.tl-line{width:2px;flex:1;min-height:16px;margin:2px 0}
+.tl-line-g{background:#C0DD97}
+.tl-line-a{background:#FAC775}
+.tl-line-r{background:#F7C1C1}
+.tl-line-x{background:#D3D1C7}
+.tl-c{padding:0 0 16px 0}
+.tl-lbl{font-size:13px;font-weight:500;color:var(--tx)}
+.tl-sub{font-size:11px;color:var(--mt);margin-top:1px}
+.step-item{display:flex;gap:10px;padding:10px;border-radius:10px;border:0.5px solid var(--bdr);background:var(--cbg);margin-bottom:8px;align-items:flex-start}
+.step-num{width:24px;height:24px;border-radius:50%;background:#E6F1FB;color:#185FA5;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-txt{font-size:13px;color:var(--tx);line-height:1.5;padding-top:3px}
+.warn-banner{background:#FAEEDA;border:0.5px solid #EF9F27;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;font-size:13px;color:#854F0B}
+.danger-banner{background:#FCEBEB;border:0.5px solid #F09595;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;font-size:13px;color:#A32D2D}
+.stat-mini{background:var(--sbg);border-radius:10px;padding:12px;text-align:center}
+.stat-num{font-size:22px;font-weight:500;color:var(--tx)}
+.stat-lbl{font-size:12px;color:var(--mt);margin-top:3px}
+.abtn{display:inline-flex;align-items:center;gap:6px;background:#185FA5;color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:13px;cursor:pointer;transition:background 0.15s;font-family:inherit}
+.abtn:hover{background:#0C447C}
+.sbtn{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--tx);border:0.5px solid var(--bdr);border-radius:9px;padding:8px 16px;font-size:13px;cursor:pointer;transition:background 0.15s;font-family:inherit}
+.sbtn:hover{background:var(--sbg)}
+.rbtn{display:inline-flex;align-items:center;gap:6px;background:#A32D2D;color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:13px;cursor:pointer;transition:background 0.15s;font-family:inherit}
+.rbtn:hover{background:#791F1F}
+.doc-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:0.5px solid var(--bdr);font-size:13px}
+.doc-row:last-child{border-bottom:none}
+.doc-tag{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+.dt-ok{background:#EAF3DE;color:#3B6D11}
+.dt-miss{background:#FCEBEB;color:#A32D2D}
+.alert-item{display:flex;gap:10px;padding:10px 12px;border-radius:10px;margin-bottom:8px;border:0.5px solid}
+.ai-warn{background:#FAEEDA;border-color:#EF9F27}
+.ai-info{background:#E6F1FB;border-color:#85B7EB}
+.ai-danger{background:#FCEBEB;border-color:#F09595}
+.ai-ok{background:#EAF3DE;border-color:#97C459}
+.ai-icon{font-size:14px;margin-top:1px;flex-shrink:0}
+.ai-title{font-size:13px;font-weight:500;color:var(--tx)}
+.ai-desc{font-size:12px;color:var(--mt);margin-top:2px;line-height:1.5}
+.page-inner{display:none}
+.page-inner.on{display:block}
+.greeting h1{font-size:20px;font-weight:500;color:var(--tx)}
+.greeting p{font-size:13px;color:var(--mt);margin-top:3px}
+.greeting{margin-bottom:1.25rem}
+@media(max-width:640px){.col2,.col3{grid-template-columns:1fr}.topbar{padding:0 1rem}.main{padding:1rem}.login-card{padding:1.75rem 1.25rem}}
+</style>
+
+<h2 class="sr-only">UK Visas and Immigration applicant portal with login and three user dashboards</h2>
+
+<!-- LOGIN SCREEN -->
+<div class="scr on" id="scr-login">
+<div class="login-wrap">
+<div class="login-card">
+  <div class="login-logo">
+    <img src="/mnt/user-data/uploads/images__4_.png" alt="UKVI" id="login-img" onerror="document.getElementById('login-img').style.display='none';document.getElementById('login-logo-fb').style.display='flex'">
+    <div class="login-logo-fallback" id="login-logo-fb">
+      <div class="login-logo-bar">
+        <div class="login-logo-stripe"></div>
+        <div class="login-logo-text"><div class="t1">UK Visas</div><div class="t2">&amp; Immigration</div></div>
+      </div>
+    </div>
+  </div>
+  <h1 class="login-title">Applicant Portal</h1>
+  <p class="login-sub">Sign in to check your immigration status and manage your application</p>
+
+  <div class="hint-row">
+    <p>Demo accounts — click to auto-fill:</p>
+    <div class="hint-accounts">
+      <div class="hint-item" onclick="fill('student001','Pass1234')">
+        <span class="id">student001</span>
+        <span class="hint-badge student">Student Visa</span>
+        <span class="pw">Pass1234</span>
+      </div>
+      <div class="hint-item" onclick="fill('overstay002','Pass1234')">
+        <span class="id">overstay002</span>
+        <span class="hint-badge overstay">Potential Overstay</span>
+        <span class="pw">Pass1234</span>
+      </div>
+      <div class="hint-item" onclick="fill('pending003','Pass1234')">
+        <span class="id">pending003</span>
+        <span class="hint-badge pending">Application Pending</span>
+        <span class="pw">Pass1234</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="field-wrap">
+    <label class="field-label">User ID / Reference number</label>
+    <input type="text" id="uid" placeholder="Enter your User ID" autocomplete="off">
+  </div>
+  <div class="field-wrap">
+    <label class="field-label">Password</label>
+    <input type="password" id="pw" placeholder="Enter your password">
+  </div>
+  <div class="login-err" id="login-err">Incorrect credentials. Please try one of the demo accounts above.</div>
+  <button class="login-btn" onclick="doLogin()">Sign in to portal</button>
+  <p style="font-size:12px;color:var(--mt);text-align:center;margin-top:14px">This is a demonstration portal. Official UKVI services at <span style="color:#185FA5">gov.uk/ukvi</span></p>
+</div>
+</div>
+</div>
+
+<!-- PORTAL SHELL (shown after login) -->
+<div class="scr" id="scr-portal">
+
+<div class="topbar">
+  <div class="tb-logo">
+    <img src="/mnt/user-data/uploads/images__4_.png" alt="UKVI" id="tb-img" onerror="document.getElementById('tb-img').style.display='none';document.getElementById('tb-logo-fb').style.display='flex'">
+    <div class="tb-logo-fb" id="tb-logo-fb">
+      <div class="stripe"></div>
+      <div><div class="tn">UK Visas</div><div class="ts">&amp; Immigration</div></div>
+    </div>
+  </div>
+  <div class="tb-right">
+    <button class="nav-btn act" id="nb-dash" onclick="showTab('dash')">Dashboard</button>
+    <button class="nav-btn" id="nb-docs" onclick="showTab('docs')">Documents</button>
+    <button class="nav-btn" id="nb-alerts" onclick="showTab('alerts')">Alerts <span id="alert-badge" style="background:#E24B4A;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;margin-left:3px">2</span></button>
+    <div class="avatar" id="user-avatar" style="background:#185FA5">PS</div>
+    <button class="logout-btn" onclick="doLogout()">Sign out</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- TAB: DASHBOARD -->
+<div class="page-inner on" id="tab-dash">
+
+<!-- STUDENT DASHBOARD -->
+<div id="dash-student" style="display:none">
+  <div class="greeting"><h1 id="greet-student"></h1><p>Your immigration status — last updated 15 April 2026</p></div>
+  <div class="status-hero sh-green">
+    <div class="sh-icon g" style="font-size:20px">&#10003;</div>
+    <div class="sh-body">
+      <h2 style="color:#27500A">Valid Leave — Student Visa Active</h2>
+      <p>Your Student visa is valid until <strong>30 September 2026</strong>. You are legally allowed to remain and study in the UK.</p>
+      <span class="badge badge-g">Valid Leave to Remain</span>
+      <span class="badge badge-b" style="margin-left:6px">CAS Linked</span>
+    </div>
+  </div>
+  <div class="peng"><strong>What this means:</strong> Your Student visa is currently active. You are permitted to study at your registered institution and work up to 20 hours per week during term time. Your visa expires in <strong>168 days</strong>. You should begin extension planning if you intend to continue studying.</div>
+  <div class="col3">
+    <div class="stat-mini"><div class="stat-num" style="color:#3B6D11">168</div><div class="stat-lbl">Days remaining</div></div>
+    <div class="stat-mini"><div class="stat-num" style="color:#185FA5">20 hrs</div><div class="stat-lbl">Max work per week</div></div>
+    <div class="stat-mini"><div class="stat-num" style="color:#3B6D11">4/4</div><div class="stat-lbl">Documents complete</div></div>
+  </div>
+  <div class="col2">
+    <div class="card">
+      <div class="ctitle">Visa details</div>
+      <div class="kv"><span class="kk">Visa type</span><span class="kv-n">Student Visa (Tier 4)</span></div>
+      <div class="kv"><span class="kk">Valid from</span><span class="kv-n">1 October 2024</span></div>
+      <div class="kv"><span class="kk">Expiry date</span><span class="kv-g">30 September 2026</span></div>
+      <div class="kv"><span class="kk">Institution</span><span class="kv-n">University of Manchester</span></div>
+      <div class="kv"><span class="kk">CAS number</span><span class="kv-b">C1X234567891</span></div>
+      <div class="kv"><span class="kk">Status</span><span class="kv-g">Active</span></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Immigration timeline</div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-g">&#10003;</div><div class="tl-line tl-line-g"></div></div><div class="tl-c"><div class="tl-lbl">Student visa granted</div><div class="tl-sub">1 October 2024</div></div></div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-g">&#10003;</div><div class="tl-line tl-line-g"></div></div><div class="tl-c"><div class="tl-lbl">Studies commenced</div><div class="tl-sub">7 October 2024</div></div></div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-a">&#8594;</div><div class="tl-line tl-line-x"></div></div><div class="tl-c"><div class="tl-lbl">Current — visa active</div><div class="tl-sub">15 April 2026</div></div></div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-x"></div></div><div class="tl-c"><div class="tl-lbl">Visa expires</div><div class="tl-sub">30 September 2026</div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Recommended next steps</div>
+    <div class="step-item"><div class="step-num">1</div><div class="step-txt">Continue studying — your visa is fully valid. No immediate action required.</div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-txt">Begin planning your visa extension or Graduate visa application by July 2026.</div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-txt">Ensure your CAS remains active and your institution is on the UKVI sponsor register.</div></div>
+  </div>
+</div>
+
+<!-- OVERSTAY DASHBOARD -->
+<div id="dash-overstay" style="display:none">
+  <div class="greeting"><h1 id="greet-overstay"></h1><p>Your immigration status — last updated 15 April 2026</p></div>
+  <div class="danger-banner"><span style="font-size:16px;flex-shrink:0">&#9888;</span><strong>Urgent — immediate action required. Please read carefully.</strong></div>
+  <div class="status-hero sh-red">
+    <div class="sh-icon r" style="font-size:20px">&#33;</div>
+    <div class="sh-body">
+      <h2 style="color:#791F1F">Action Required — Possible Overstay</h2>
+      <p>Your visa expired on <strong>10 January 2026</strong>. No active application or legal protection has been identified. You may currently be in the UK without valid leave. <strong>Seek urgent legal advice immediately.</strong></p>
+      <span class="badge badge-r">No Active Protection</span>
+      <span class="badge" style="background:#F7C1C1;color:#791F1F;margin-left:6px">96 Days Overdue</span>
+    </div>
+  </div>
+  <div class="peng" style="background:#FCEBEB;border-left-color:#A32D2D;color:#791F1F"><strong>What this means:</strong> Your visa has expired and we cannot identify an active Section 3C extension or pending application. Remaining in the UK without valid leave is a serious immigration matter. You should contact an immigration advisor immediately. Voluntary departure or emergency regularisation may be options.</div>
+  <div class="col3">
+    <div class="stat-mini"><div class="stat-num" style="color:#A32D2D">96</div><div class="stat-lbl">Days since expiry</div></div>
+    <div class="stat-mini"><div class="stat-num" style="color:#A32D2D">None</div><div class="stat-lbl">Active protection</div></div>
+    <div class="stat-mini"><div class="stat-num" style="color:#A32D2D">High</div><div class="stat-lbl">Risk level</div></div>
+  </div>
+  <div class="col2">
+    <div class="card">
+      <div class="ctitle">Visa details</div>
+      <div class="kv"><span class="kk">Visa type</span><span class="kv-n">Skilled Worker (Tier 2)</span></div>
+      <div class="kv"><span class="kk">Valid from</span><span class="kv-n">10 January 2023</span></div>
+      <div class="kv"><span class="kk">Expiry date</span><span class="kv-r">10 January 2026</span></div>
+      <div class="kv"><span class="kk">Section 3C</span><span class="kv-r">Not active</span></div>
+      <div class="kv"><span class="kk">Pending app.</span><span class="kv-r">None found</span></div>
+      <div class="kv"><span class="kk">Status</span><span class="kv-r">Expired — No Protection</span></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Immigration timeline</div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-g">&#10003;</div><div class="tl-line tl-line-g"></div></div><div class="tl-c"><div class="tl-lbl">Visa granted</div><div class="tl-sub">10 January 2023</div></div></div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-r">!</div><div class="tl-line tl-line-r"></div></div><div class="tl-c"><div class="tl-lbl">Visa expired — no application made</div><div class="tl-sub">10 January 2026</div></div></div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-r">!</div></div><div class="tl-c"><div class="tl-lbl">Current — possible overstay</div><div class="tl-sub">15 April 2026 — 96 days overdue</div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Urgent recommended actions</div>
+    <div class="step-item" style="border-color:#F09595"><div class="step-num" style="background:#FCEBEB;color:#A32D2D">1</div><div class="step-txt"><strong>Contact an OISC-regulated immigration advisor immediately.</strong> Do not delay.</div></div>
+    <div class="step-item" style="border-color:#F09595"><div class="step-num" style="background:#FCEBEB;color:#A32D2D">2</div><div class="step-txt">Do not travel outside the UK — you may not be able to return.</div></div>
+    <div class="step-item" style="border-color:#F09595"><div class="step-num" style="background:#FCEBEB;color:#A32D2D">3</div><div class="step-txt">Gather all immigration documents, payslips, and proof of residence for your advisor.</div></div>
+    <div class="step-item" style="border-color:#F09595"><div class="step-num" style="background:#FCEBEB;color:#A32D2D">4</div><div class="step-txt">Ask your advisor about voluntary departure or an exceptional circumstances application.</div></div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="rbtn">Find immigration advisor</button>
+      <button class="sbtn">Upload documents</button>
+    </div>
+  </div>
+</div>
+
+<!-- PENDING DASHBOARD -->
+<div id="dash-pending" style="display:none">
+  <div class="greeting"><h1 id="greet-pending"></h1><p>Your immigration status — last updated 15 April 2026</p></div>
+  <div class="warn-banner"><span style="font-size:16px;flex-shrink:0">&#9888;</span><div>Decision expected within <strong>14 days.</strong> Ensure all documents remain accessible.</div></div>
+  <div class="status-hero sh-amber">
+    <div class="sh-icon a" style="font-size:18px">&#8987;</div>
+    <div class="sh-body">
+      <h2 style="color:#633806">Application Pending — Lawful Stay Protected</h2>
+      <p>Your visa expired on <strong>12 March 2026</strong>, but your FLR(M) application was submitted on <strong>28 February 2026</strong> — before the expiry date. You remain <strong>lawfully in the UK</strong> under Section 3C while your application is reviewed.</p>
+      <span class="badge badge-a">Section 3C Leave Active</span>
+    </div>
+  </div>
+  <div class="peng"><strong>What this means:</strong> Because you submitted your application before your visa expired, your lawful stay continues automatically under Section 3C of the Immigration Act 1971. You are not overstaying. You may continue living and working in the UK until a decision is made.</div>
+  <div class="col3">
+    <div class="stat-mini"><div class="stat-num" style="color:#BA7517">47</div><div class="stat-lbl">Days since applied</div></div>
+    <div class="stat-mini"><div class="stat-num" style="color:#185FA5">~14</div><div class="stat-lbl">Est. days to decision</div></div>
+    <div class="stat-mini"><div class="stat-num" style="color:#A32D2D">3/4</div><div class="stat-lbl">Documents submitted</div></div>
+  </div>
+  <div class="col2">
+    <div class="card">
+      <div class="ctitle">Visa &amp; application details</div>
+      <div class="kv"><span class="kk">Original visa</span><span class="kv-n">Skilled Worker (Tier 2)</span></div>
+      <div class="kv"><span class="kk">Visa expiry</span><span class="kv-r">12 March 2026</span></div>
+      <div class="kv"><span class="kk">Application type</span><span class="kv-n">FLR(M)</span></div>
+      <div class="kv"><span class="kk">Submitted</span><span class="kv-g">28 February 2026</span></div>
+      <div class="kv"><span class="kk">Current stage</span><span class="kv-a">Under review</span></div>
+      <div class="kv"><span class="kk">Reference</span><span class="kv-b">GWF-079-241182</span></div>
+      <div class="kv"><span class="kk">Est. decision</span><span class="kv-n">~29 April 2026</span></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Immigration timeline</div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-g">&#10003;</div><div class="tl-line tl-line-g"></div></div><div class="tl-c"><div class="tl-lbl">Visa granted</div><div class="tl-sub">13 March 2023</div></div></div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-g">&#10003;</div><div class="tl-line tl-line-g"></div></div><div class="tl-c"><div class="tl-lbl">Application submitted in time</div><div class="tl-sub">28 February 2026</div></div></div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-g">&#10003;</div><div class="tl-line tl-line-a"></div></div><div class="tl-c"><div class="tl-lbl">Visa expired — 3C active</div><div class="tl-sub">12 March 2026</div></div></div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-a">&#8594;</div><div class="tl-line tl-line-x"></div></div><div class="tl-c"><div class="tl-lbl">Under review — current</div><div class="tl-sub">15 April 2026</div></div></div>
+      <div class="tl-step"><div class="tl-l"><div class="tl-dot tl-dot-x"></div></div><div class="tl-c"><div class="tl-lbl">Decision pending</div><div class="tl-sub">~29 April 2026</div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Recommended next steps</div>
+    <div class="step-item"><div class="step-num">1</div><div class="step-txt">Upload your missing bank statement to complete your document set.</div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-txt">No further action needed right now — wait for the Home Office decision.</div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-txt">If no decision arrives by 29 April 2026, contact an immigration advisor.</div></div>
+    <button class="abtn" style="margin-top:10px" onclick="showTab('docs')">Upload missing document</button>
+  </div>
+</div>
+
+</div>
+
+<!-- TAB: DOCUMENTS -->
+<div class="page-inner" id="tab-docs">
+  <div class="greeting"><h1>Documents</h1><p>Upload and manage your immigration documents</p></div>
+  <div class="card" style="margin-bottom:1rem">
+    <div class="ctitle">Document checklist</div>
+    <div id="doc-list"></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Upload a document</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem" id="upload-type-btns">
+      <button class="sbtn" style="background:var(--bl2);color:var(--bl);border-color:#85B7EB" onclick="setUpType(this,'Passport / BRP')">Passport / BRP</button>
+      <button class="sbtn" onclick="setUpType(this,'Bank Statement')">Bank Statement</button>
+      <button class="sbtn" onclick="setUpType(this,'Application Receipt')">Application Receipt</button>
+      <button class="sbtn" onclick="setUpType(this,'Other Document')">Other</button>
+    </div>
+    <div id="upload-drop" onclick="document.getElementById('file-in').click()" style="border:1.5px dashed var(--bdr);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;transition:background 0.15s">
+      <div style="font-size:24px;color:var(--mt);margin-bottom:8px">&#8679;</div>
+      <p style="font-size:14px;color:var(--mt)"><strong style="color:var(--bl)">Click to upload</strong> or drag and drop</p>
+      <p style="font-size:12px;color:var(--mt);margin-top:4px">PDF, JPG, PNG — max 10MB</p>
+      <p style="font-size:12px;color:var(--bl);margin-top:4px">Uploading: <strong id="up-type-lbl">Passport / BRP</strong></p>
+    </div>
+    <p id="up-confirm" style="display:none;color:#3B6D11;font-size:13px;margin-top:8px;font-weight:500">&#10003; File selected — ready to submit</p>
+    <button class="abtn" style="margin-top:12px" onclick="submitDoc()">Submit document</button>
+    <input type="file" id="file-in" style="display:none" onchange="fileChosen(this)">
+  </div>
+</div>
+
+<!-- TAB: ALERTS -->
+<div class="page-inner" id="tab-alerts">
+  <div class="greeting"><h1>Alerts &amp; notifications</h1><p>Important updates about your immigration status</p></div>
+  <div class="card" id="alerts-list"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+const USERS={
+  student001:{name:'Aisha Rahman',initials:'AR',avatarColor:'#185FA5',dash:'student',
+    docs:[{n:'Passport',s:'ok'},{n:'CAS Letter',s:'ok'},{n:'Financial Evidence',s:'ok'},{n:'TB Test Certificate',s:'ok'}],
+    alerts:[
+      {t:'warn',title:'Visa expiry in 168 days',desc:'Your Student visa expires 30 September 2026. Begin extension planning by July 2026.'},
+      {t:'info',title:'Student visa active',desc:'Your CAS is linked and your visa is fully valid. No action required at this time.'},
+      {t:'ok',title:'All documents submitted',desc:'Your document set is complete. Well done.'}
+    ]
+  },
+  overstay002:{name:'Marcus Webb',initials:'MW',avatarColor:'#A32D2D',dash:'overstay',
+    docs:[{n:'Passport',s:'ok'},{n:'Previous BRP Card',s:'ok'},{n:'Proof of Address',s:'miss'},{n:'Employer Letter',s:'miss'}],
+    alerts:[
+      {t:'danger',title:'Urgent — possible overstay detected',desc:'Your visa expired 10 January 2026 and no active protection has been identified. Seek legal advice immediately.'},
+      {t:'danger',title:'No Section 3C protection',desc:'No in-time application was found. You may not be lawfully present in the UK.'},
+      {t:'warn',title:'Documents missing',desc:'Proof of address and employer letter are missing. These will be needed by any immigration advisor.'}
+    ]
+  },
+  pending003:{name:'Priya Sharma',initials:'PS',avatarColor:'#854F0B',dash:'pending',
+    docs:[{n:'Passport',s:'ok'},{n:'BRP Card',s:'ok'},{n:'Application Receipt',s:'ok'},{n:'Bank Statement (3 months)',s:'miss'}],
+    alerts:[
+      {t:'danger',title:'Missing document — bank statement',desc:'Your application is missing a 3-month bank statement. Upload it now to avoid delays.'},
+      {t:'warn',title:'Decision expected within 14 days',desc:'Ensure your contact details are up to date. Check email regularly.'},
+      {t:'info',title:'Section 3C protection active',desc:'You are lawfully in the UK and may continue working while your application is pending.'},
+      {t:'ok',title:'Application successfully submitted',desc:'Your FLR(M) application (ref: GWF-079-241182) was received 28 February 2026.'}
+    ]
+  }
+};
+let CU=null;
+function fill(u,p){document.getElementById('uid').value=u;document.getElementById('pw').value=p}
+function doLogin(){
+  const u=document.getElementById('uid').value.trim();
+  const p=document.getElementById('pw').value.trim();
+  const err=document.getElementById('login-err');
+  if(USERS[u]&&p==='Pass1234'){
+    err.style.display='none';
+    CU=USERS[u];
+    document.getElementById('scr-login').classList.remove('on');
+    document.getElementById('scr-portal').classList.add('on');
+    setupPortal();
+  } else {
+    err.style.display='block';
+  }
+}
+function doLogout(){
+  CU=null;
+  document.getElementById('scr-portal').classList.remove('on');
+  document.getElementById('scr-login').classList.add('on');
+  document.getElementById('uid').value='';
+  document.getElementById('pw').value='';
+  showTab('dash');
+}
+function setupPortal(){
+  const av=document.getElementById('user-avatar');
+  av.textContent=CU.initials;
+  av.style.background=CU.avatarColor;
+  document.getElementById('greet-'+CU.dash).textContent='Good morning, '+CU.name.split(' ')[0];
+  document.getElementById('dash-'+CU.dash).style.display='block';
+  ['student','overstay','pending'].forEach(d=>{if(d!==CU.dash)document.getElementById('dash-'+d).style.display='none'});
+  buildDocs();
+  buildAlerts();
+  const ac=CU.alerts.filter(a=>a.t==='danger'||a.t==='warn').length;
+  document.getElementById('alert-badge').textContent=ac;
+}
+function buildDocs(){
+  const dl=document.getElementById('doc-list');
+  dl.innerHTML=CU.docs.map(d=>`<div class="doc-row"><div><div style="font-size:13px;font-weight:500;color:var(--tx)">${d.n}</div></div><span class="doc-tag ${d.s==='ok'?'dt-ok':'dt-miss'}">${d.s==='ok'?'Uploaded':'Missing'}</span></div>`).join('');
+}
+function buildAlerts(){
+  const al=document.getElementById('alerts-list');
+  const map={danger:'ai-danger',warn:'ai-warn',info:'ai-info',ok:'ai-ok'};
+  const icons={danger:'&#9888;',warn:'&#9888;',info:'&#9432;',ok:'&#10003;'};
+  al.innerHTML=CU.alerts.map(a=>`<div class="alert-item ${map[a.t]}"><div class="ai-icon">${icons[a.t]}</div><div><div class="ai-title">${a.title}</div><div class="ai-desc">${a.desc}</div></div></div>`).join('');
+}
+let upType='Passport / BRP';
+function setUpType(btn,t){
+  document.querySelectorAll('#upload-type-btns .sbtn').forEach(b=>{b.style.background='';b.style.color='';b.style.borderColor=''});
+  btn.style.background='var(--bl2)';btn.style.color='var(--bl)';btn.style.borderColor='#85B7EB';
+  upType=t;document.getElementById('up-type-lbl').textContent=t;
+  document.getElementById('up-confirm').style.display='none';
+}
+function fileChosen(inp){
+  if(inp.files&&inp.files[0]){
+    document.getElementById('up-confirm').style.display='block';
+    document.getElementById('upload-drop').style.borderColor='#97C459';
+    document.getElementById('upload-drop').style.background='#EAF3DE';
+  }
+}
+function submitDoc(){
+  const c=document.getElementById('up-confirm');
+  if(c.style.display==='none'){alert('Please select a file first.');return;}
+  c.textContent='&#10003; Document submitted successfully!';
+  document.getElementById('upload-drop').style.borderColor='';
+  document.getElementById('upload-drop').style.background='';
+  document.getElementById('file-in').value='';
+  setTimeout(()=>{c.style.display='none';c.textContent='&#10003; File selected — ready to submit';},3000);
+}
+function showTab(t){
+  ['dash','docs','alerts'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.remove('on');
+    const nb=document.getElementById('nb-'+x);
+    if(nb)nb.classList.remove('act');
+  });
+  document.getElementById('tab-'+t).classList.add('on');
+  const nb=document.getElementById('nb-'+t);
+  if(nb)nb.classList.add('act');
+}
+document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('uid').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('pw').focus();});
+</script>
